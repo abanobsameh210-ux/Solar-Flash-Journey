@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Flash Journey 🌞🚀</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        #gameContainer {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            min-height: 600px;
+            position: relative;
+        }
+
+        .screen {
+            display: none;
+            padding: 30px;
+            text-align: center;
+            height: 100%;
+            min-height: 600px;
+        }
+
+        .active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        h1 {
+            color: #ff6b35;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #34495e;
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .emoji-large {
+            font-size: 6rem;
+            margin: 20px 0;
+            display: block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .emoji-medium {
+            font-size: 4rem;
+            margin: 15px 0;
+            display: block;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff6b35, #f7931e);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .choices-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin: 30px 0;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .choice-btn {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .choice-btn:hover {
+            transform: translateX(-5px);
+            background: linear-gradient(45deg, #2980b9, #1c5d8a);
+        }
+
+        .feedback {
+            background: rgba(52, 152, 219, 0.1);
+            border: 2px solid #3498db;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            animation: popIn 0.5s ease-out;
+        }
+
+        .correct {
+            background: rgba(46, 204, 113, 0.1);
+            border-color: #2ecc71;
+        }
+
+        .incorrect {
+            background: rgba(231, 76, 60, 0.1);
+            border-color: #e74c3c;
+        }
+
+        .score-display {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            color: #2c3e50;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #ff6b35, #f7931e);
+            transition: width 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+            p { font-size: 1rem; }
+            .emoji-large { font-size: 4rem; }
+            .emoji-medium { font-size: 3rem; }
+            .btn { padding: 12px 25px; font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <div class="progress-bar" id="progressBar"></div>
+        <div class="stars" id="stars"></div>
+        <div class="score-display" id="scoreDisplay">Score: 0</div>
+
+        <!-- Screen 1 – Start -->
+        <div class="screen active" id="screen1">
+            <h1>Solar Flash Journey 🌞🚀</h1>
+            <span class="emoji-large">🌞</span>
+            <button class="btn" onclick="showScreen('screen2')">Start Journey</button>
+        </div>
+
+        <!-- Screen 2 – Introduction -->
+        <div class="screen" id="screen2">
+            <h2>Hello! 👋</h2>
+            <span class="emoji-medium">😃</span>
+            <p>I'm a solar flash!<br>I'm traveling from the Sun on a long journey to Earth.<br>My name is "Sunny", and I want to show you how I affect life on your planet.</p>
+            <button class="btn" onclick="showScreen('level1')">Let's Begin</button>
+        </div>
+
+        <!-- Level 1 – Satellites -->
+        <div class="screen" id="level1">
+            <h2>Level 1: Satellites 🛰️</h2>
+            <span class="emoji-medium">🛰️</span>
+            <p>While I'm traveling... I found a satellite.<br>I wonder what would happen if I touched it?</p>
+            <div class="choices-container">
+                <button class="choice-btn" onclick="checkAnswer(1, true)">It would malfunction temporarily</button>
+                <button class="choice-btn" onclick="checkAnswer(1, false)">It would disappear from the universe</button>
+            </div>
+            <div class="feedback" id="feedback1" style="display: none;"></div>
+        </div>
+
+        <!-- Level 2 – Pilots -->
+        <div class="screen" id="level2">
+            <h2>Level 2: Pilots ✈️</h2>
+            <span class="emoji-medium">✈️</span>
+            <p>Pilots talk to each other by radio...<br>What could I do to them?</p>
+            <div class="choices-container">
+                <button class="choice-btn" onclick="checkAnswer(2, true)">I could disrupt their radio communications</button>
+                <button class="choice-btn" onclick="checkAnswer(2, false)">I could make them fly faster</button>
+            </div>
+            <div class="feedback" id="feedback2" style="display: none;"></div>
+        </div>
+
+        <!-- Level 3 – Farmers -->
+        <div class="screen" id="level3">
+            <h2>Level 3: Farmers 🌾</h2>
+            <span class="emoji-medium">🌾</span>
+            <p>Farmers use GPS to know when to plant and harvest.<br>If I'm very strong, what would happen?</p>
+            <div class="choices-container">
+                <button class="choice-btn" onclick="checkAnswer(3, true)">GPS navigation gets confused</button>
+                <button class="choice-btn" onclick="checkAnswer(3, false)">They plant potatoes instead of rice</button>
+            </div>
+            <div class="feedback" id="feedback3" style="display: none;"></div>
+        </div>
+
+        <!-- Level 4 – Astronauts -->
+        <div class="screen" id="level4">
+            <h2>Level 4: Astronauts 👩‍🚀</h2>
+            <span class="emoji-medium">👩‍🚀</span>
+            <p>I met an astronaut working on the International Space Station.<br>How am I dangerous to them?</p>
+            <div class="choices-container">
+                <button class="choice-btn" onclick="checkAnswer(4, true)">I emit dangerous radiation</button>
+                <button class="choice-btn" onclick="checkAnswer(4, false)">I give them pizza to eat</button>
+            </div>
+            <div class="feedback" id="feedback4" style="display: none;"></div>
+        </div>
+
+        <!-- Level 5 – People on Earth -->
+        <div class="screen" id="level5">
+            <h2>Level 5: People on Earth 👨‍👩‍👧</h2>
+            <span class="emoji-medium">👨‍👩‍👧</span>
+            <p>When I reach Earth, I can make something beautiful.<br>I wonder what it is?</p>
+            <div class="choices-container">
+                <button class="choice-btn" onclick="checkAnswer(5, true)">I create the Northern Lights (Aurora) ✨</button>
+                <button class="choice-btn" onclick="checkAnswer(5, false)">I turn the ocean orange</button>
+            </div>
+            <div class="feedback" id="feedback5" style="display: none;"></div>
+        </div>
+
+        <!-- Final Screen – End -->
+        <div class="screen" id="finalScreen">
+            <h1>The End! 🎉</h1>
+            <span class="emoji-large">✨</span>
+            <div class="feedback correct">
+                <p>I am the solar flash! 🌞<br>You saw how I can be dangerous and sometimes create beautiful scenes?<br>This is all called Space Weather!<br>Thanks for traveling with me on this journey 🚀</p>
+            </div>
+            <p>Final Score: <span id="finalScore">0</span></p>
+            <button class="btn" onclick="restartGame()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        class Game {
+            constructor() {
+                this.canvas = null;
+                this.ctx = null;
+                this.gameState = 'menu';
+                this.score = 0;
+                this.currentLevel = 1;
+                this.totalLevels = 5;
+                this.audioContext = null;
+                this.setupGame();
+                this.createStars();
+                this.updateProgressBar();
+            }
+
+            setupGame() {
+                // Initialize audio context
+                try {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (e) {
+                    console.log('Web Audio API not supported');
+                }
+
+                // Load saved score
+                this.loadScore();
+                this.updateScoreDisplay();
+            }
+
+            playSound(frequency, duration, type = 'sine') {
+                if (!this.audioContext) return;
+
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+
+                oscillator.type = type;
+                oscillator.frequency.value = frequency;
+                gainNode.gain.value = 0.3;
+
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+
+                oscillator.start();
+                gainNode.gain.exponentialRampToValueAtTime(0.001, this.audioContext.currentTime + duration);
+                oscillator.stop(this.audioContext.currentTime + duration);
+            }
+
+            addScore(points) {
+                this.score += points;
+                this.updateScoreDisplay();
+                this.saveScore();
+            }
+
+            updateScoreDisplay() {
+                const scoreDisplay = document.getElementById('scoreDisplay');
+                if (scoreDisplay) {
+                    scoreDisplay.textContent = `Score: ${this.score}`;
+                }
+            }
+
+            saveScore() {
+                localStorage.setItem('solarFlashScore', this.score.toString());
+            }
+
+            loadScore() {
+                this.score = 0; // Always start with 0 score
+            }
+
+            updateProgressBar() {
+                const progress = ((this.currentLevel - 1) / this.totalLevels) * 100;
+                document.getElementById('progressBar').style.width = `${progress}%`;
+            }
+
+            createStars() {
+                const starsContainer = document.getElementById('stars');
+                for (let i = 0; i < 50; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    star.style.left = `${Math.random() * 100}%`;
+                    star.style.top = `${Math.random() * 100}%`;
+                    star.style.width = `${Math.random() * 3 + 1}px`;
+                    star.style.height = star.style.width;
+                    star.style.animationDelay = `${Math.random() * 2}s`;
+                    starsContainer.appendChild(star);
+                }
+            }
+        }
+
+        const game = new Game();
+
+        function showScreen(screenId) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+
+            // Show the requested screen
+            const screen = document.getElementById(screenId);
+            if (screen) {
+                screen.classList.add('active');
+                game.playSound(523.25, 0.1); // C5 note
+            }
+
+            // Update progress bar for levels
+            if (screenId.startsWith('level')) {
+                const levelNum = parseInt(screenId.replace('level', ''));
+                game.currentLevel = levelNum;
+                game.updateProgressBar();
+                
+                // Re-enable all choice buttons for the new level
+                const choiceButtons = document.querySelectorAll(`#${screenId} .choice-btn`);
+                choiceButtons.forEach(button => {
+                    button.disabled = false;
+                    button.style.opacity = '1';
+                    button.style.cursor = 'pointer';
+                });
+            }
+        }
+
+        function checkAnswer(level, isCorrect) {
+            const feedback = document.getElementById(`feedback${level}`);
+            
+            // Prevent multiple clicks on the same question
+            if (feedback.style.display === 'block') {
+                return;
+            }
+            
+            feedback.style.display = 'block';
+
+            if (isCorrect) {
+                feedback.className = 'feedback correct';
+                feedback.innerHTML = level === 1 ? 'Correct! Signals can be affected' :
+                    level === 2 ? 'Correct! Communications can be disrupted' :
+                    level === 3 ? 'Correct! Navigation devices are sensitive' :
+                    level === 4 ? 'Correct! Radiation can harm astronauts' :
+                    'Correct! The Northern Lights are one of the most beautiful space weather phenomena';
+                
+                game.addScore(20);
+                game.playSound(659.25, 0.3); // E5 note - correct sound
+            } else {
+                feedback.className = 'feedback incorrect';
+                feedback.innerHTML = level === 1 ? 'No, it just experiences interference' :
+                    level === 2 ? 'No, I can only affect communications' :
+                    level === 3 ? 'No, that\'s not in my power!' :
+                    level === 4 ? 'No, I\'m not a pizza delivery!' :
+                    'No, that\'s not my weather!';
+                
+                game.playSound(392.00, 0.3); // G4 note - incorrect sound
+            }
+
+            // Disable all choice buttons for this level to prevent multiple answers
+            const choiceButtons = document.querySelectorAll(`#level${level} .choice-btn`);
+            choiceButtons.forEach(button => {
+                button.disabled = true;
+                button.style.opacity = '0.6';
+                button.style.cursor = 'not-allowed';
+            });
+
+            // Move to next level after a delay
+            setTimeout(() => {
+                if (level < 5) {
+                    showScreen(`level${level + 1}`);
+                } else {
+                    showFinalScreen();
+                }
+            }, 2000);
+        }
+
+        function showFinalScreen() {
+            document.getElementById('finalScore').textContent = game.score;
+            showScreen('finalScreen');
+            game.playSound(783.99, 0.5); // G5 note - victory sound
+        }
+
+        function restartGame() {
+            game.score = 0;
+            game.currentLevel = 1;
+            game.updateScoreDisplay();
+            game.updateProgressBar();
+            game.saveScore();
+            
+            // Reset all feedback elements
+            for (let i = 1; i <= 5; i++) {
+                const feedback = document.getElementById(`feedback${i}`);
+                feedback.style.display = 'none';
+                feedback.className = 'feedback';
+            }
+            
+            showScreen('screen1');
+        }
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            switch(e.code) {
+                case 'Enter':
+                case 'Space':
+                    const activeScreen = document.querySelector('.screen.active');
+                    if (activeScreen.id === 'screen1' || activeScreen.id === 'screen2' || activeScreen.id === 'finalScreen') {
+                        const button = activeScreen.querySelector('.btn');
+                        if (button) button.click();
+                    }
+                    break;
+                case 'ArrowRight':
+                case 'KeyD':
+                    // Next screen
+                    break;
+                case 'ArrowLeft':
+                case 'KeyA':
+                    // Previous screen
+                    break;
+            }
+        });
+
+        // Touch/Mobile support
+        document.addEventListener('touchstart', (e) => {
+            // Basic touch support for buttons
+            const target = e.target;
+            if (target.classList.contains('btn') || target.classList.contains('choice-btn')) {
+                target.style.transform = 'scale(0.95)';
+            }
+        });
+
+        document.addEventListener('touchend', (e) => {
+            const target = e.target;
+            if (target.classList.contains('btn') || target.classList.contains('choice-btn')) {
+                target.style.transform = '';
+            }
+        });
+
+        // Prevent scrolling on touch devices
+        document.addEventListener('touchmove', (e) => {
+            if (e.target.tagName !== 'BUTTON') {
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        // Initialize first screen
+        window.addEventListener('load', () => {
+            showScreen('screen1');
+        });
+    </script>
+</body>
+</html>
